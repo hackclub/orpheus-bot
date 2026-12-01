@@ -1,23 +1,24 @@
 # frozen_string_literal: true
-load "./expressions_of_gratitude.rb"
 
 module Haiku
   class NoticeThankyou < Interaction
     handle :message
 
+    THANKS_RE = Regexp.new(
+      Regexp.union(
+        "dankje", "dankjewel", "danke",
+        "thank you", "thanks", "tanx", "tanks", "thx",
+        "tysm", "ty",
+        "love you",
+        "good job", "great job"
+      ).source,
+      Regexp::IGNORECASE
+    ).freeze
+    NAME_RE = /orph|orpheus|opreus|morpheus/i
+
     checklist do
-      
-      thanks_formula = "/"
-      for string in gratitudes do
-        if string == gratitudes[0] then
-          thanks_formula = thanks_formula + string
-        else
-          thanks_formula = thanks_formula + "|" + string
-        end
-      end
-      
-      message_text_matches Regexp.new(thanks_formula, Regexp::IGNORECASE)
-      message_text_matches /(?i).*(orph|opreus|morpheus).*/i
+      message_text_matches THANKS_RE
+      message_text_matches NAME_RE
       check do |event|
         event[:thread_ts].present? && cache.read("haikued_#{event[:thread_ts]}").present?
       end
